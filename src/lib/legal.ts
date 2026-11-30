@@ -4,7 +4,7 @@
  */
 export const legal = {
   appName: "Secret Santa",
-  entity: null as string | null, // the person or company that runs it
+  entity: "Leon van Zyl" as string | null, // the person or company that runs it
   contactEmail: null as string | null, // where privacy requests go
   jurisdiction: null as string | null, // whose law governs the terms
   lastUpdated: "30 November 2026",
