@@ -25,7 +25,7 @@ async function roleOnSignUp(user: ReturnType<typeof newUser>) {
   const { auth } = await import("./auth");
   const before = auth.options.databaseHooks?.user?.create?.before;
   if (!before) throw new Error("no user.create.before hook");
-  const result = await before(user, null);
+  const result = await before(user);
   if (!result || typeof result !== "object") return undefined;
   return (result.data as { role?: string }).role;
 }
@@ -57,5 +57,22 @@ describe("admin role on sign-up", () => {
   it("makes the owner admin even when someone else signed up first", async () => {
     state.userCount = 1; // a stranger got there before the owner
     expect(await roleOnSignUp(newUser(OWNER))).toBe("admin");
+  });
+
+  it("does not make an unverified account admin, even with the owner's email", async () => {
+    // A password test account can type any email; only Google verifies one.
+    expect(await roleOnSignUp(newUser(OWNER, false))).toBe("user");
+  });
+
+  it("makes nobody admin when ADMIN_EMAILS isn't set", async () => {
+    vi.stubEnv("ADMIN_EMAILS", undefined);
+    expect(await roleOnSignUp(newUser(OWNER))).toBe("user");
+  });
+
+  it("reads a comma-separated list, ignoring case and spaces", async () => {
+    vi.stubEnv("ADMIN_EMAILS", " Someone@Example.com ,  OWNER@example.COM ");
+    expect(await roleOnSignUp(newUser(OWNER))).toBe("admin");
+    expect(await roleOnSignUp(newUser("someone@example.com"))).toBe("admin");
+    expect(await roleOnSignUp(newUser("example.com"))).toBe("user");
   });
 });

@@ -3,13 +3,23 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { oAuthProxy } from "better-auth/plugins/oauth-proxy";
-import { and, count, eq, inArray, isNotNull, ne } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, ne } from "drizzle-orm";
 import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
-import { groupMember, santaGroup, santaMatch, user as userTable } from "@/lib/db/schema";
+import { groupMember, santaGroup, santaMatch } from "@/lib/db/schema";
 
 /** How recent a sign-in must be before the account can be deleted. */
 export const DELETE_ACCOUNT_MAX_SESSION_AGE_MS = 5 * 60 * 1000;
+
+/** The emails that get the admin role: ADMIN_EMAILS, comma-separated, any case. */
+function adminEmails() {
+  return new Set(
+    (process.env.ADMIN_EMAILS ?? "")
+      .split(",")
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
 
 // The hosts this deployment answers on. Vercel provides these at build and run
 // time; locally there are none, so the dev server's address is used.
@@ -101,10 +111,12 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // The first account becomes the admin, so someone can see the system page.
+        // Admin comes from an explicit list, never from who signed up first, and
+        // only for an email the provider verified (Google). Test accounts made
+        // with a password are never verified, so they can't claim an admin email.
         before: async (user) => {
-          const [row] = await db.select({ n: count() }).from(userTable);
-          return { data: { ...user, role: row.n === 0 ? "admin" : "user" } };
+          const isAdmin = user.emailVerified === true && adminEmails().has(user.email.trim().toLowerCase());
+          return { data: { ...user, role: isAdmin ? "admin" : "user" } };
         },
         after: async (user) => {
           await logActivity("account.created", undefined, user.id);
