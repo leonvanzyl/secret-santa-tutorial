@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { PageBody, PageHero } from "@/components/page-hero";
 import { PageSkeleton } from "@/components/page-skeleton";
+import { safeNext } from "@/lib/safe-next";
 import { getSession } from "@/lib/session";
 import { SignInForm } from "./sign-in-form";
 
@@ -19,12 +20,6 @@ function missingSignInSettings() {
   // Previews route Google's callback through production, which needs the shared secret.
   if (process.env.VERCEL_ENV === "preview") needed.push("OAUTH_PROXY_SECRET");
   return needed.filter((name) => !process.env[name]);
-}
-
-/** Only same-site paths, so the link can't bounce someone to another website. */
-function safeNext(value: string | string[] | undefined) {
-  const next = Array.isArray(value) ? value[0] : value;
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/groups";
 }
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
