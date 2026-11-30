@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types, unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # A throwaway Postgres for this run only, because `pnpm build` applies
+    # migrations first. CI never touches the Vercel databases.
+    services:
+      postgres:
+        image: postgres:alpine
+        env:
+          POSTGRES_USER: santa
+          POSTGRES_PASSWORD: santa
+          POSTGRES_DB: santa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U santa"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://santa:santa@localhost:5432/santa
+      DATABASE_URL_UNPOOLED: postgres://santa:santa@localhost:5432/santa
+      # Throwaway values that only exist inside this job.
+      BETTER_AUTH_SECRET: ci-only-secret-for-throwaway-sessions-0000
+      GOOGLE_CLIENT_ID: ci-not-a-real-client
+      GOOGLE_CLIENT_SECRET: ci-not-a-real-secret
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Build (applies migrations first)
+        run: pnpm build
