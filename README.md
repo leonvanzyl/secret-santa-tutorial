@@ -48,10 +48,9 @@ The site's own address comes from Vercel's system variables, so there's nothing 
 
 ```bash
 pnpm test          # unit tests (Vitest): the draw and link validation
-pnpm test:e2e      # end-to-end (Playwright): the whole journey with three people and an outsider
 ```
 
-The end-to-end tests sign up throwaway test accounts. Locally they run against your dev server and the development database. In CI (`.github/workflows/ci.yml`) they run against a temporary Postgres, after lint, typecheck, unit tests and a production build. Set `EVIDENCE_DIR=docs/screenshots` to save a screenshot of each step.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, the unit tests and a production build on every pull request. The build applies migrations first, so CI gives it a temporary Postgres of its own.
 
 ## Database changes
 

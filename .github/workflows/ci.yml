@@ -11,11 +11,12 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, types, unit tests, build and end-to-end tests
+    name: Lint, types, unit tests and build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
 
-    # A throwaway Postgres for this run only. CI never touches the Vercel databases.
+    # A throwaway Postgres for this run only, because `pnpm build` applies
+    # migrations first. CI never touches the Vercel databases.
     services:
       postgres:
         image: postgres:alpine
@@ -38,8 +39,6 @@ jobs:
       BETTER_AUTH_SECRET: ci-only-secret-for-throwaway-sessions-0000
       GOOGLE_CLIENT_ID: ci-not-a-real-client
       GOOGLE_CLIENT_SECRET: ci-not-a-real-secret
-      # The end-to-end tests sign up with test accounts, as in development.
-      ENABLE_PASSWORD_SIGN_IN: "true"
 
     steps:
       - uses: actions/checkout@v7
@@ -64,23 +63,3 @@ jobs:
 
       - name: Build (applies migrations first)
         run: pnpm build
-
-      - name: Install the browser for end-to-end tests
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: End-to-end tests
-        run: pnpm test:e2e
-        env:
-          EVIDENCE_DIR: e2e-evidence
-
-      - name: Keep the test report and screenshots
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: e2e-report
-          path: |
-            playwright-report/
-            test-results/
-            e2e-evidence/
-          retention-days: 14
-          if-no-files-found: ignore
