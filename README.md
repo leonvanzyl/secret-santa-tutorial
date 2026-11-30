@@ -12,7 +12,7 @@ See [VISION.md](VISION.md) for the goals, [DESIGN.md](DESIGN.md) for the look, a
 - Add couple rules: two people who won't draw each other.
 - Draw names once at least three people have joined. Nobody draws themselves, couple rules are always respected, and an impossible draw is explained rather than forced.
 - See your own match and their wish list, and nobody else's. The organiser can cancel and redo the draw, remove people, and edit or delete the group.
-- Settings: your name, where you're signed in, download your data, delete your account. The first account is the admin and gets a system page showing setup and activity. It never shows who drew whom.
+- Settings: your name, where you're signed in, download your data, delete your account. Accounts whose Google email is listed in `ADMIN_EMAILS` are admins and get a system page showing setup and activity. It never shows who drew whom.
 
 ## Stack
 
@@ -39,6 +39,7 @@ In development, `ENABLE_PASSWORD_SIGN_IN=true` adds a "Test accounts" form to th
 | `BETTER_AUTH_SECRET` | Signs sessions. | A different value in each environment. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. | All environments (one OAuth client). |
 | `OAUTH_PROXY_SECRET` | Lets Google sign-in work on preview deployments by routing the callback through production. | Preview and production, same value. |
+| `ADMIN_EMAILS` | Comma-separated Google emails that get the admin role when their account is created. Only Google-verified emails count, so password test accounts never qualify. Unset means nobody is admin. Changing it doesn't change accounts that already exist. | All environments. |
 | `ENABLE_PASSWORD_SIGN_IN` | Turns on the test-account form. | Development only. |
 | `TEST_ACCOUNT_PASSWORD` | A password for manual test accounts. | Development only. |
 
@@ -47,7 +48,7 @@ The site's own address comes from Vercel's system variables, so there's nothing 
 ## Tests
 
 ```bash
-pnpm test          # unit tests (Vitest): the draw and link validation
+pnpm test          # unit tests (Vitest): the draw, link validation and who gets admin
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, the unit tests and a production build on every pull request. The build applies migrations first, so CI gives it a temporary Postgres of its own.
