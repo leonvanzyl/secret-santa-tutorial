@@ -13,7 +13,13 @@ export default async function Image({ params }: { params: Promise<{ code: string
     ? `${invite.organizerName} invited you. ${invite.memberCount} ${invite.memberCount === 1 ? "person has" : "people have"} joined so far.`
     : "Sign in with Google, add a wish list, and wait for the draw.";
   return new ImageResponse(
-    <OgCard kicker="You're invited" title={title.length > 60 ? `${title.slice(0, 57)}…` : title} detail={detail} />,
+    <OgCard
+      kicker="You're invited"
+      title={title.length > 48 ? `${title.slice(0, 45)}…` : title}
+      detail={detail}
+      to="You"
+      from={invite?.organizerName.split(" ")[0] ?? "Secret Santa"}
+    />,
     { ...size, fonts: await ogFonts() },
   );
 }

@@ -1,7 +1,7 @@
 import { CircleCheckIcon, CircleDashedIcon, TriangleAlertIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/page-skeleton";
+import { CardsSkeleton } from "@/components/page-skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireAdmin } from "@/lib/session";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "System", robots: { index: false } };
 
 export default function SystemPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<CardsSkeleton />}>
       <System />
     </Suspense>
   );
@@ -89,7 +89,7 @@ async function System() {
             { label: "Names drawn", value: totals.drawn },
           ].map((stat) => (
             <div key={stat.label} className="flex flex-col">
-              <span className="text-2xl font-semibold">{stat.value}</span>
+              <span className="type-stat">{stat.value}</span>
               <span className="text-sm text-muted-foreground">{stat.label}</span>
             </div>
           ))}

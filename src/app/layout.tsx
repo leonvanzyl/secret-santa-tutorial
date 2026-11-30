@@ -1,13 +1,24 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
+import { ThemeScript } from "@/components/theme-script";
 import { Toaster } from "@/components/ui/toast";
 import { getSiteUrl, siteDescription, siteName } from "@/lib/site";
 import "./globals.css";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+// Display: Bricolage Grotesque, with its width and optical-size axes for
+// squashed, characterful headlines. Body: Atkinson Hyperlegible Next, chosen so
+// everyone at the family table can read it. See DESIGN.md › Typography.
+const display = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  axes: ["opsz", "wdth"],
+});
+
+const body = Atkinson_Hyperlegible_Next({
+  variable: "--font-atkinson",
+  subsets: ["latin"],
+  // Next has no metrics for this newer font, so it can't build a sized fallback.
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -21,7 +32,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${poppins.variable} h-full antialiased`}>
+    // Light is the default. The script applies a saved dark choice before the
+    // first paint, so <html> can differ from the server's: the DOM wins.
+    <html lang="en" className={`${display.variable} ${body.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body className="flex min-h-full flex-col">
         <Toaster>{children}</Toaster>
       </body>

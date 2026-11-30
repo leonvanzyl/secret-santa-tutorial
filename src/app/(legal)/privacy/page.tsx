@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Blank } from "@/components/legal-blank";
 import { legal } from "@/lib/legal";
+import { LegalPage } from "../legal-page";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -11,10 +12,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <>
-      <h1 className="text-3xl font-semibold">Privacy policy</h1>
-      <p className="text-muted-foreground">Last updated {legal.lastUpdated}</p>
-
+    <LegalPage title="Privacy policy">
       <p>
         {legal.appName} is run by {legal.entity ?? <Blank field="entity" />}. This page explains what
         the app keeps about you, who can see it, and how to take it back. It is short because the
@@ -81,18 +79,18 @@ export default function PrivacyPage() {
       <h2>Your choices</h2>
       <ul>
         <li>
-          Change your name in <Link className="text-primary underline-offset-4 hover:underline" href="/settings">settings</Link>.
+          Change your name in <Link className="text-link underline underline-offset-4" href="/settings">settings</Link>.
         </li>
         <li>
           Download a copy of your data from{" "}
-          <Link className="text-primary underline-offset-4 hover:underline" href="/settings/account">
+          <Link className="text-link underline underline-offset-4" href="/settings/account">
             Settings → Account
           </Link>
           .
         </li>
         <li>
           Sign other devices out from{" "}
-          <Link className="text-primary underline-offset-4 hover:underline" href="/settings/security">
+          <Link className="text-link underline underline-offset-4" href="/settings/security">
             Where you&apos;re signed in
           </Link>
           .
@@ -114,6 +112,6 @@ export default function PrivacyPage() {
       <p>
         Questions or requests about your data: {legal.contactEmail ?? <Blank field="contactEmail" />}.
       </p>
-    </>
+    </LegalPage>
   );
 }

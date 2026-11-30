@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Blank } from "@/components/legal-blank";
 import { legal } from "@/lib/legal";
+import { LegalPage } from "../legal-page";
 
 export const metadata: Metadata = {
   title: "Terms",
@@ -11,10 +12,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <>
-      <h1 className="text-3xl font-semibold">Terms</h1>
-      <p className="text-muted-foreground">Last updated {legal.lastUpdated}</p>
-
+    <LegalPage title="Terms">
       <p>
         These terms are between you and {legal.entity ?? <Blank field="entity" />}, who runs{" "}
         {legal.appName}. By signing in you agree to them.
@@ -45,7 +43,7 @@ export default function TermsPage() {
         Your wish lists, notes and group details belong to you. You let us store them and show them
         to the people in your groups, which is what the app is for. Deleting them, or your account,
         removes them, as described in the{" "}
-        <Link className="text-primary underline-offset-4 hover:underline" href="/privacy">
+        <Link className="text-link underline underline-offset-4" href="/privacy">
           privacy policy
         </Link>
         .
@@ -63,6 +61,6 @@ export default function TermsPage() {
 
       <h2>Contact</h2>
       <p>{legal.contactEmail ?? <Blank field="contactEmail" />}</p>
-    </>
+    </LegalPage>
   );
 }

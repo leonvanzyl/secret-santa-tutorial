@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PageBody, PageHero } from "@/components/page-hero";
 import { PageSkeleton } from "@/components/page-skeleton";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { getGroupForMember } from "@/lib/groups";
 import { requireUser } from "@/lib/session";
 import { updateGroup } from "../../actions";
@@ -30,18 +31,20 @@ async function EditGroup({ params }: { params: PageProps<"/groups/[id]/edit">["p
   if (!view || !view.isOrganizer) notFound();
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-2xl">Edit {view.group.name}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <GroupForm
-          action={updateGroup.bind(null, id)}
-          values={view.group}
-          submitLabel="Save changes"
-          cancelHref={`/groups/${id}`}
-        />
-      </CardContent>
-    </Card>
+    <>
+      <PageHero kicker="Edit group" title={view.group.name} />
+      <PageBody>
+        <Card>
+          <CardContent>
+            <GroupForm
+              action={updateGroup.bind(null, id)}
+              values={view.group}
+              submitLabel="Save changes"
+              cancelHref={`/groups/${id}`}
+            />
+          </CardContent>
+        </Card>
+      </PageBody>
+    </>
   );
 }

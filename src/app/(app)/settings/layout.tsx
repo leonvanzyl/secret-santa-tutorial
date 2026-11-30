@@ -1,16 +1,18 @@
 import { Suspense } from "react";
-import { SettingsNav } from "./settings-nav";
+import { PageBody, PageHero } from "@/components/page-hero";
 import { getSession } from "@/lib/session";
+import { SettingsNav } from "./settings-nav";
 
 export default function SettingsLayout({ children }: LayoutProps<"/settings">) {
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Settings</h1>
-      <Suspense fallback={<SettingsNav isAdmin={false} />}>
-        <Nav />
-      </Suspense>
-      <div className="flex flex-col gap-6">{children}</div>
-    </div>
+    <>
+      <PageHero title="Settings">
+        <Suspense fallback={<SettingsNav isAdmin={false} />}>
+          <Nav />
+        </Suspense>
+      </PageHero>
+      <PageBody>{children}</PageBody>
+    </>
   );
 }
 
