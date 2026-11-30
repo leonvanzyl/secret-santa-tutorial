@@ -95,7 +95,7 @@ export function WishLine({ item }: { item: WishItem }) {
           href={item.url}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
+          className="flex items-center gap-1 text-sm text-link underline underline-offset-4"
         >
           <ExternalLinkIcon className="size-3.5 shrink-0" aria-hidden />
           <span className="truncate">{new URL(item.url).hostname.replace(/^www\./, "")}</span>

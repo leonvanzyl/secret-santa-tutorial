@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cache, Suspense } from "react";
+import { PageBody, PageHero } from "@/components/page-hero";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -45,8 +46,8 @@ export default function InvitePage({ params }: PageProps<"/invite/[code]">) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-12 sm:py-20">
-        <Suspense fallback={<PageSkeleton />}>
+      <main className="flex flex-1 flex-col">
+        <Suspense fallback={<PageSkeleton size="narrow" />}>
           <Invite params={params} />
         </Suspense>
       </main>
@@ -61,20 +62,16 @@ async function Invite({ params }: { params: PageProps<"/invite/[code]">["params"
 
   if (!invite) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">This invite link doesn&apos;t work</CardTitle>
-          <CardDescription className="text-base">
-            The group may have been deleted, or the link was copied only partly. Ask the organiser
-            to send it again.
-          </CardDescription>
-        </CardHeader>
-        <CardFooter>
+      <PageHero
+        size="narrow"
+        title="This invite link doesn't work"
+        description="The group may have been deleted, or the link was copied only partly. Ask the organiser to send it again."
+        actions={
           <Link href="/" className={buttonVariants({ variant: "outline" })}>
             Go to the home page
           </Link>
-        </CardFooter>
-      </Card>
+        }
+      />
     );
   }
 
@@ -90,53 +87,61 @@ async function Invite({ params }: { params: PageProps<"/invite/[code]">["params"
   const date = formatExchangeDate(invite.exchangeDate);
 
   return (
-    <Card>
-      <CardHeader>
-        <span className="flex size-12 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-          <GiftIcon aria-hidden />
-        </span>
-        <CardDescription className="text-base">
-          {invite.organizerName} invited you to
-        </CardDescription>
-        <CardTitle className="text-2xl break-words">{invite.name}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-2 text-muted-foreground">
-        <span className="flex items-center gap-2">
-          <UsersIcon className="size-4" aria-hidden />
-          {invite.memberCount} {invite.memberCount === 1 ? "person has" : "people have"} joined
-        </span>
-        {date ? (
-          <span className="flex items-center gap-2">
-            <CalendarIcon className="size-4" aria-hidden />
-            Gift exchange on {date}
-          </span>
-        ) : null}
-        {invite.budget ? (
-          <span className="flex items-center gap-2">
-            <WalletIcon className="size-4" aria-hidden />
-            Spending limit: {invite.budget}
-          </span>
-        ) : null}
-      </CardContent>
-      <CardFooter className="flex flex-col items-stretch gap-3">
-        {invite.drawnAt ? (
-          <p>
-            Names have already been drawn for this group, so it can&apos;t take anyone new. If you
-            should be in it, ask {invite.organizerName.split(" ")[0]} to cancel the draw.
-          </p>
-        ) : session ? (
-          <JoinButton code={code} groupName={invite.name} />
-        ) : (
-          <>
-            <Link href={`/sign-in?next=${encodeURIComponent(`/invite/${code}`)}`} className={buttonVariants({ size: "lg" })}>
-              Sign in to join
-            </Link>
-            <p className="text-sm text-muted-foreground">
-              You&apos;ll sign in with Google, then come back here to join.
-            </p>
-          </>
-        )}
-      </CardFooter>
-    </Card>
+    <>
+      <PageHero size="narrow" kicker={`${invite.organizerName} invited you to`} title={invite.name} />
+      <PageBody size="narrow">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <GiftIcon className="size-5 text-secondary-foreground" aria-hidden />
+              Come and join in
+            </CardTitle>
+            <CardDescription className="text-base">
+              Write a wish list, then wait for the draw. You&apos;ll only ever see who you&apos;re buying for.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2 text-base text-muted-foreground">
+            <span className="flex items-center gap-2">
+              <UsersIcon className="size-4" aria-hidden />
+              {invite.memberCount} {invite.memberCount === 1 ? "person has" : "people have"} joined
+            </span>
+            {date ? (
+              <span className="flex items-center gap-2">
+                <CalendarIcon className="size-4" aria-hidden />
+                Gift exchange on {date}
+              </span>
+            ) : null}
+            {invite.budget ? (
+              <span className="flex items-center gap-2">
+                <WalletIcon className="size-4" aria-hidden />
+                Spending limit: {invite.budget}
+              </span>
+            ) : null}
+          </CardContent>
+          <CardFooter className="flex flex-col items-stretch gap-3">
+            {invite.drawnAt ? (
+              <p className="text-base">
+                Names have already been drawn for this group, so it can&apos;t take anyone new. If you
+                should be in it, ask {invite.organizerName.split(" ")[0]} to cancel the draw.
+              </p>
+            ) : session ? (
+              <JoinButton code={code} groupName={invite.name} />
+            ) : (
+              <>
+                <Link
+                  href={`/sign-in?next=${encodeURIComponent(`/invite/${code}`)}`}
+                  className={buttonVariants({ size: "lg" })}
+                >
+                  Sign in to join
+                </Link>
+                <p className="text-center text-muted-foreground">
+                  You&apos;ll sign in with Google, then come back here to join.
+                </p>
+              </>
+            )}
+          </CardFooter>
+        </Card>
+      </PageBody>
+    </>
   );
 }

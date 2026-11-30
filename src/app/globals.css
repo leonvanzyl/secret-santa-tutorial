@@ -2,133 +2,437 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Dark mode follows the device setting. No toggle, no script. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* Light is the default. The theme selector adds .dark to <html>; see src/lib/theme.ts. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Wrapped: see DESIGN.md. Every value in this file is named there.
+ * Change a token here and in DESIGN.md together.
+ */
 
 @theme inline {
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-poppins);
-  --font-heading: var(--font-poppins);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-card-foreground: var(--card-foreground);
+  --color-card-edge: var(--card-edge);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Brand surfaces and gift-wrap materials. */
+  --color-stage: var(--stage);
+  --color-stage-glow: var(--stage-glow);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-glass: var(--glass);
+  --color-glass-edge: var(--glass-edge);
+  --color-gold: var(--gold);
+  --color-kraft: var(--kraft);
+  --color-kraft-ink: var(--kraft-ink);
+  --color-twine: var(--twine);
+  --color-ribbon: var(--ribbon);
+  --color-ribbon-shade: var(--ribbon-shade);
+
+  /* Radius scale, pinned. See DESIGN.md › Radius. */
+  --radius-sm: 0.5rem; /* 8px: small accents */
+  --radius-md: 0.75rem; /* 12px: menu and select items, gift tags */
+  --radius-lg: 1rem; /* 16px: popovers, menus, alerts */
+  --radius-xl: 1.5rem; /* 24px: cards, dialogs, toasts, textareas */
+  --radius-2xl: 2rem; /* 32px: the stage and stage bands */
+  --radius-3xl: 2rem;
+  --radius-4xl: 9999px; /* pills: badges */
+}
+
+@theme {
+  /* Shadows. Mostly flat: panels are separated by colour, not elevation. */
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 1px 2px rgb(13 63 21 / 0.06);
+  --shadow-md: 0 12px 28px -12px rgb(13 63 21 / 0.28);
+  --shadow-lg: 0 24px 48px -16px rgb(7 18 11 / 0.4);
+  --shadow-cta: 0 12px 24px -10px rgb(209 52 52 / 0.6);
+  --drop-shadow-tag: 0 14px 14px rgb(7 18 11 / 0.35);
+
+  /* Motion. See DESIGN.md › Motion. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-wiggle: wiggle 0.6s ease-in-out;
+  --animate-sway: sway 1.4s ease-in-out;
+  --animate-tag-drop: tag-drop 1.4s var(--ease-out-soft) both;
+  --animate-tag-flip: tag-flip 0.5s var(--ease-spring) both;
+  --animate-pop: pop 0.45s var(--ease-spring) both;
+  --animate-snowfall: snowfall linear infinite;
+
+  @keyframes wiggle {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    20% {
+      rotate: -14deg;
+    }
+    40% {
+      rotate: 11deg;
+    }
+    60% {
+      rotate: -7deg;
+    }
+    80% {
+      rotate: 3deg;
+    }
+  }
+
+  @keyframes sway {
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+    25% {
+      rotate: 5deg;
+    }
+    60% {
+      rotate: -3.5deg;
+    }
+    85% {
+      rotate: 1.5deg;
+    }
+  }
+
+  /* The hero tag falls in on its twine and swings to rest. */
+  @keyframes tag-drop {
+    0% {
+      translate: 0 -140%;
+      rotate: -18deg;
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+    50% {
+      translate: 0 0;
+      rotate: 12deg;
+    }
+    68% {
+      rotate: -7deg;
+    }
+    84% {
+      rotate: 3deg;
+    }
+    100% {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+  }
+
+  @keyframes tag-flip {
+    from {
+      transform: rotateY(90deg);
+    }
+    to {
+      transform: rotateY(0deg);
+    }
+  }
+
+  @keyframes pop {
+    0% {
+      scale: 0.6;
+      opacity: 0;
+    }
+    60% {
+      scale: 1.08;
+      opacity: 1;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+
+  @keyframes snowfall {
+    from {
+      translate: 0 -2rem;
+    }
+    to {
+      translate: var(--drift, 1.5rem) var(--fall, 48rem);
+    }
+  }
 }
 
 :root {
-  /* Candy Cane: see DESIGN.md. Every value here is named there. */
-  --background: oklch(0.985 0.008 75);
-  --foreground: oklch(0.24 0.02 30);
-  --card: oklch(0.997 0.004 75);
-  --card-foreground: oklch(0.24 0.02 30);
-  --popover: oklch(0.997 0.004 75);
-  --popover-foreground: oklch(0.24 0.02 30);
-  --primary: oklch(0.55 0.21 25);
-  --primary-foreground: oklch(0.985 0.008 75);
-  --secondary: oklch(0.95 0.025 150);
-  --secondary-foreground: oklch(0.36 0.07 160);
-  --muted: oklch(0.955 0.012 75);
-  --muted-foreground: oklch(0.5 0.02 40);
-  --accent: oklch(0.94 0.03 150);
-  --accent-foreground: oklch(0.32 0.06 160);
-  --destructive: oklch(0.5 0.2 20);
-  --border: oklch(0.9 0.015 60);
-  --input: oklch(0.9 0.015 60);
-  --ring: oklch(0.55 0.21 25);
-  --chart-1: oklch(0.55 0.21 25);
-  --chart-2: oklch(0.36 0.07 160);
-  --chart-3: oklch(0.7 0.12 75);
-  --chart-4: oklch(0.5 0.02 40);
-  --chart-5: oklch(0.24 0.02 30);
+  color-scheme: light;
   --radius: 1rem;
-  --sidebar: oklch(0.975 0.01 75);
-  --sidebar-foreground: oklch(0.24 0.02 30);
-  --sidebar-primary: oklch(0.55 0.21 25);
-  --sidebar-primary-foreground: oklch(0.985 0.008 75);
-  --sidebar-accent: oklch(0.94 0.03 150);
-  --sidebar-accent-foreground: oklch(0.32 0.06 160);
-  --sidebar-border: oklch(0.9 0.015 60);
-  --sidebar-ring: oklch(0.55 0.21 25);
+
+  --background: #d8e4dc; /* Frost */
+  --foreground: #101a13; /* Ink */
+  --card: #ffffff; /* Snow */
+  --card-foreground: #101a13;
+  --card-edge: #00000000;
+  --popover: #ffffff;
+  --popover-foreground: #101a13;
+  --primary: #d13434; /* Santa red */
+  --primary-foreground: #ffffff;
+  --primary-hover: #b82a2b;
+  --secondary: #e4eee7; /* Mint */
+  --secondary-foreground: #0d3f15; /* Pine */
+  --muted: #eef3ef;
+  --muted-foreground: #56655a; /* Moss */
+  --accent: #e4eee7;
+  --accent-foreground: #0d3f15;
+  --destructive: #b42318; /* Crimson */
+  --border: #d5e0d8;
+  --input: #c4d2c8;
+  --ring: #2f7d55; /* Emerald */
+  --link: #c02b2d;
+
+  --stage: #0d3f15; /* Pine */
+  --stage-glow: #1b612c;
+  --on-dark: #ffffff;
+  --on-dark-muted: #ffffffd9;
+  --glass: #ffffff1a;
+  --glass-edge: #ffffff4d;
+  --gold: #f19b34; /* Envelope gold */
+  --kraft: #ecd9b6; /* Gift-tag paper */
+  --kraft-ink: #2b1d0e;
+  --kraft-muted: #5b4630;
+  --kraft-edge: #2b1d0e33;
+  --twine: #a87447;
+  --ribbon: #d13434; /* Ribbon on a wrapped gift: always something to open */
+  --ribbon-shade: #a32323;
+
+  /* A faint felt grain for the stage, after the plush tree in the reference. */
+  --texture-felt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.55 0 0 0 -0.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+
+  --chart-1: #d13434;
+  --chart-2: #2b7550;
+  --chart-3: #f19b34;
+  --chart-4: #0d3f15;
+  --chart-5: #56655a;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #101a13;
+  --sidebar-primary: #d13434;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e4eee7;
+  --sidebar-accent-foreground: #0d3f15;
+  --sidebar-border: #d5e0d8;
+  --sidebar-ring: #2f7d55;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.2 0.02 160);
-    --foreground: oklch(0.96 0.01 75);
-    --card: oklch(0.24 0.022 160);
-    --card-foreground: oklch(0.96 0.01 75);
-    --popover: oklch(0.24 0.022 160);
-    --popover-foreground: oklch(0.96 0.01 75);
-    --primary: oklch(0.68 0.19 22);
-    --primary-foreground: oklch(0.2 0.02 160);
-    --secondary: oklch(0.3 0.04 160);
-    --secondary-foreground: oklch(0.92 0.03 150);
-    --muted: oklch(0.27 0.02 160);
-    --muted-foreground: oklch(0.75 0.02 100);
-    --accent: oklch(0.32 0.045 160);
-    --accent-foreground: oklch(0.94 0.02 150);
-    --destructive: oklch(0.7 0.18 20);
-    --border: oklch(1 0 0 / 12%);
-    --input: oklch(1 0 0 / 16%);
-    --ring: oklch(0.68 0.19 22);
-    --chart-1: oklch(0.68 0.19 22);
-    --chart-2: oklch(0.92 0.03 150);
-    --chart-3: oklch(0.8 0.12 75);
-    --chart-4: oklch(0.75 0.02 100);
-    --chart-5: oklch(0.96 0.01 75);
-    --sidebar: oklch(0.22 0.021 160);
-    --sidebar-foreground: oklch(0.96 0.01 75);
-    --sidebar-primary: oklch(0.68 0.19 22);
-    --sidebar-primary-foreground: oklch(0.2 0.02 160);
-    --sidebar-accent: oklch(0.32 0.045 160);
-    --sidebar-accent-foreground: oklch(0.94 0.02 150);
-    --sidebar-border: oklch(1 0 0 / 12%);
-    --sidebar-ring: oklch(0.68 0.19 22);
-  }
+.dark {
+  color-scheme: dark;
+  --background: #07120b; /* Night */
+  --foreground: #e9f1eb;
+  --card: #0f1d14;
+  --card-foreground: #e9f1eb;
+  --card-edge: #ffffff14;
+  --popover: #132419;
+  --popover-foreground: #e9f1eb;
+  --primary: #d13434;
+  --primary-foreground: #ffffff;
+  --primary-hover: #e04646;
+  --secondary: #183022;
+  --secondary-foreground: #cfe5d5;
+  --muted: #15261b;
+  --muted-foreground: #9fb3a4;
+  --accent: #1b3324;
+  --accent-foreground: #e9f1eb;
+  --destructive: #f2706a;
+  --border: #ffffff1a;
+  --input: #ffffff29;
+  --ring: #5cbf8a;
+  --link: #ff8a84;
+
+  --stage: #0a3311;
+  --stage-glow: #165526;
+  --gold: #f5a84a;
+  --kraft: #e2cca4;
+  --twine: #b9875a;
+
+  --chart-1: #ff8a84;
+  --chart-2: #5cbf8a;
+  --chart-3: #f5a84a;
+  --chart-4: #cfe5d5;
+  --chart-5: #9fb3a4;
+
+  --sidebar: #0f1d14;
+  --sidebar-foreground: #e9f1eb;
+  --sidebar-primary: #d13434;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1b3324;
+  --sidebar-accent-foreground: #e9f1eb;
+  --sidebar-border: #ffffff1a;
+  --sidebar-ring: #5cbf8a;
+}
+
+/*
+ * Dark surfaces. Each one repaints the shadcn slots for everything inside it,
+ * so a Button, Badge or Skeleton placed on the stage needs no overrides.
+ */
+@utility surface-stage {
+  --background: var(--stage);
+  --foreground: var(--on-dark);
+  --card: var(--stage);
+  --card-foreground: var(--on-dark);
+  --muted: var(--glass);
+  --muted-foreground: var(--on-dark-muted);
+  --accent: var(--glass);
+  --accent-foreground: var(--on-dark);
+  --secondary: var(--on-dark);
+  --secondary-foreground: var(--stage);
+  --border: var(--glass-edge);
+  --input: var(--glass-edge);
+  --ring: var(--on-dark);
+  --link: var(--on-dark);
+  background-color: var(--stage);
+  background-image: var(--texture-felt);
+  color: var(--on-dark);
+}
+
+/* Kraft wrapping paper, for the one wrapped gift on a page: your match. */
+@utility surface-kraft {
+  --foreground: var(--kraft-ink);
+  --card-foreground: var(--kraft-ink);
+  --card-edge: #00000000;
+  --muted: var(--kraft-edge);
+  --muted-foreground: var(--kraft-muted);
+  --accent: var(--kraft-edge);
+  --accent-foreground: var(--kraft-ink);
+  --secondary: var(--kraft-ink);
+  --secondary-foreground: var(--kraft);
+  --border: var(--kraft-edge);
+  --input: var(--kraft-edge);
+  --ring: var(--kraft-ink);
+  --link: var(--kraft-ink);
+  background-color: var(--kraft);
+  background-image: var(--texture-felt);
+  color: var(--kraft-ink);
+}
+
+/* The soft light behind the landing hero. Sits low so it never seams with the header. */
+@utility stage-glow {
+  background-image: var(--texture-felt), radial-gradient(ellipse 60% 60% at 50% 75%, var(--stage-glow), transparent);
+}
+
+/* A gift tag: clipped top corners and a real punched hole for the twine. */
+@utility tag-shape {
+  clip-path: polygon(1.75rem 0, calc(100% - 1.75rem) 0, 100% 1.75rem, 100% 100%, 0 100%, 0 1.75rem);
+  mask: radial-gradient(circle at 50% 1.75rem, transparent 0.5rem, #000 0.55rem);
+}
+
+/* A tear-off line, like the perforation on a raffle ticket or gift tag. */
+@utility perforated {
+  border-top: 2px dashed color-mix(in oklab, currentColor 30%, transparent);
+}
+
+/* Type scale. See DESIGN.md › Typography. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 11vw, 9.5rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+@utility type-headline {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 3.5vw + 1.25rem, 4rem);
+  font-weight: 700;
+  font-stretch: 85%;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@utility type-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 2vw + 1.5rem, 3.25rem);
+  font-weight: 700;
+  font-stretch: 85%;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+@utility type-heading {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-stretch: 90%;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+@utility type-name {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.5vw + 1.5rem, 2.75rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility type-kicker {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+@utility type-lead {
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply font-sans;
+    font-optical-sizing: auto;
+  }
   body {
     @apply bg-background text-foreground;
   }
-  html {
-    @apply font-sans;
-    color-scheme: light dark;
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }

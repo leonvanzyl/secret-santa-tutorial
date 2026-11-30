@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageBody, PageHero } from "@/components/page-hero";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { getSession } from "@/lib/session";
 import { SignInForm } from "./sign-in-form";
 
@@ -30,8 +31,8 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-12 sm:py-20">
-        <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+      <main className="flex flex-1 flex-col">
+        <Suspense fallback={<PageSkeleton title="Sign in" size="narrow" />}>
           <SignIn searchParams={searchParams} />
         </Suspense>
       </main>
@@ -44,13 +45,27 @@ async function SignIn({ searchParams }: { searchParams: PageProps<"/sign-in">["s
   const next = safeNext((await searchParams).next);
   if (await getSession()) redirect(next);
 
+  const joining = next.startsWith("/invite/");
+
   return (
-    <SignInForm
-      next={next}
-      passwordEnabled={process.env.ENABLE_PASSWORD_SIGN_IN === "true"}
-      missing={missingSignInSettings()}
-      failed={Boolean((await searchParams).error)}
-      joining={next.startsWith("/invite/")}
-    />
+    <>
+      <PageHero
+        size="narrow"
+        title={joining ? "Sign in to join the group" : "Sign in to Secret Santa"}
+        description={
+          joining
+            ? "Use your Google account, then you'll come back to the invite to join."
+            : "Use your Google account. There's no password to remember."
+        }
+      />
+      <PageBody size="narrow">
+        <SignInForm
+          next={next}
+          passwordEnabled={process.env.ENABLE_PASSWORD_SIGN_IN === "true"}
+          missing={missingSignInSettings()}
+          failed={Boolean((await searchParams).error)}
+        />
+      </PageBody>
+    </>
   );
 }

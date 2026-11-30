@@ -21,13 +21,11 @@ export function SignInForm({
   passwordEnabled,
   missing,
   failed,
-  joining,
 }: {
   next: string;
   passwordEnabled: boolean;
   missing: string[];
   failed: boolean;
-  joining: boolean;
 }) {
   const googleReady = missing.length === 0;
   const router = useRouter();
@@ -70,16 +68,6 @@ export function SignInForm({
   return (
     <div className="flex flex-col gap-6">
       <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">
-            {joining ? "Sign in to join the group" : "Sign in to Secret Santa"}
-          </CardTitle>
-          <CardDescription className="text-base">
-            {joining
-              ? "Use your Google account, then you'll come back to the invite to join."
-              : "Use your Google account. There's no password to remember."}
-          </CardDescription>
-        </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {error ? (
             <Alert variant="destructive">

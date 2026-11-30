@@ -6,7 +6,12 @@ Guidelines for anyone, human or AI agent, making changes to this project.
 
 A free, lightweight Secret Santa app for families, friends and teams: start a group, share an invite link, write wish lists, draw names, and see only your own match.
 
-**Design system: `DESIGN.md` in this directory. Read it before creating or changing any page or component, and follow it. Colours, type, spacing and radius come from its tokens, never from a value written into a component.**
+## Design system
+
+- **The app uses the design system in [DESIGN.md](DESIGN.md) for all pages and components.** Read it before creating or changing any page or component, and follow it.
+- Colours, type, spacing, radius and shadows come from its tokens in `src/app/globals.css`, never from a value written into a component.
+- New pages start from `PageHero` + `PageBody`. Restyle a shadcn component by editing its variants in `src/components/ui`, not by overriding colours in `className`.
+- A change to the design system updates `DESIGN.md` and `globals.css` together, with a line in the DESIGN.md changelog.
 
 ## Workflow
 

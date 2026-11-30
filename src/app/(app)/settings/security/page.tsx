@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/page-skeleton";
+import { CardsSkeleton } from "@/components/page-skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
 import { requireUser } from "@/lib/session";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Where you're signed in", robots: { i
 
 export default function SecurityPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<CardsSkeleton />}>
       <Security />
     </Suspense>
   );

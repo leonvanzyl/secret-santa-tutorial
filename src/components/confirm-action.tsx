@@ -15,12 +15,14 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
+import { burstConfetti } from "@/lib/confetti";
 
 type Result = { error?: string; ok?: boolean } | void;
 
 /**
  * A button that asks first, then runs a server action. Errors are shown inside
- * the dialog in the app's own words; success can show a toast.
+ * the dialog in the app's own words; success can show a toast, and the big
+ * moments (drawing names) can `celebrate` with confetti.
  */
 export function ConfirmAction({
   action,
@@ -33,6 +35,7 @@ export function ConfirmAction({
   confirmLabel,
   destructive = false,
   success,
+  celebrate = false,
 }: {
   action: () => Promise<Result>;
   label: string;
@@ -44,6 +47,7 @@ export function ConfirmAction({
   confirmLabel: string;
   destructive?: boolean;
   success?: string;
+  celebrate?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +63,7 @@ export function ConfirmAction({
       }
       setOpen(false);
       if (success) toast.add({ title: success, type: "success" });
+      if (celebrate) burstConfetti();
     });
   }
 

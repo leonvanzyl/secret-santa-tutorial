@@ -15,7 +15,7 @@ export function SettingsNav({ isAdmin }: { isAdmin: boolean }) {
   const all = isAdmin ? [...links, { href: "/settings/system", label: "System" }] : links;
 
   return (
-    <nav aria-label="Settings" className="-mx-1 flex gap-1 overflow-x-auto px-1">
+    <nav aria-label="Settings" className="-mx-1 flex gap-1 overflow-x-auto px-1 py-1">
       {all.map((link) => (
         <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} className={buttonVariants({ variant: pathname === link.href ? "secondary" : "ghost" })}>
           {link.label}

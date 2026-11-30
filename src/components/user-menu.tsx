@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOutIcon, SettingsIcon, ShieldIcon } from "lucide-react";
+import { GiftIcon, LogOutIcon, SettingsIcon, ShieldIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,10 @@ export function UserMenu({
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
+          <DropdownMenuItem onClick={() => router.push("/groups")}>
+            <GiftIcon />
+            Your groups
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => router.push("/settings")}>
             <SettingsIcon />
             Settings

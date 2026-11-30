@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { count, eq } from "drizzle-orm";
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/page-skeleton";
+import { CardsSkeleton } from "@/components/page-skeleton";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Account", robots: { index: false } }
 
 export default function AccountPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<CardsSkeleton />}>
       <Account />
     </Suspense>
   );
@@ -66,23 +66,21 @@ async function Account() {
         </CardContent>
       </Card>
 
-      <div className="pt-8">
-        <Card className="ring-destructive/40">
-          <CardHeader>
-            <CardTitle>Delete your account</CardTitle>
-            <CardDescription className="text-base">
-              This happens straight away and can&apos;t be undone.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <DeleteAccount
-              email={session.user.email}
-              groupCount={groups.length}
-              organisedCount={organised}
-            />
-          </CardContent>
-        </Card>
-      </div>
+      <Card className="mt-6 ring-1 ring-destructive/40">
+        <CardHeader>
+          <CardTitle>Delete your account</CardTitle>
+          <CardDescription className="text-base">
+            This happens straight away and can&apos;t be undone.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <DeleteAccount
+            email={session.user.email}
+            groupCount={groups.length}
+            organisedCount={organised}
+          />
+        </CardContent>
+      </Card>
     </>
   );
 }
