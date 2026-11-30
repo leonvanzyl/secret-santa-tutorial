@@ -28,6 +28,8 @@ describe("sign-in return path (?next=)", () => {
     "next=/%5Cevil.example", // /\evil.example: browsers read \ as /
     "next=/%5C/evil.example", // /\/evil.example
     "next=/%09/evil.example", // /<tab>/evil.example: URL parsing drops the tab
+    "next=/.//evil.example", // normalises to //evil.example
+    "next=/%252e//evil.example", // /%2e//evil.example: %2e is a dot segment too
     "next=https://evil.example",
     "next=https:evil.example",
   ];
