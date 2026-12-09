@@ -93,9 +93,9 @@ export function WrappedGift({
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="flex flex-col gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="-m-2 flex flex-col gap-2 rounded-lg p-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <span className="type-kicker text-muted-foreground">You&apos;re buying for</span>
+            <span className="type-kicker text-muted-foreground">You&apos;re buying for</span>{" "}
             <span className="type-title break-words">{matchName}</span>
           </h2>
         </CardHeader>

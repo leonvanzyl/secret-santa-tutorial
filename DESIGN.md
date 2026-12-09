@@ -241,7 +241,7 @@ There are none. Lists (members, sessions, activity) are `divide-y` lists inside 
 
 ### Your match (`WrappedGift`)
 
-After the draw, your match arrives as a kraft-paper gift with a red ribbon and bow, and the line "Names are drawn. Who did you get?" With **Unwrap it**, the ribbons slide off, the bow pops away, confetti bursts from the button and the name pops in. The browser remembers that you opened it. Until then the contents are `inert` and invisible.
+After the draw, your match arrives as a kraft-paper gift with a red ribbon and bow, and the line "Names are drawn. Who did you get?" With **Unwrap it**, the ribbons slide off, the bow pops away, confetti bursts from the button and the name pops in. Focus moves to the one heading inside, "You're buying for Holly Berry", so keyboard and screen-reader users land on it and hear it. The browser remembers that *you* opened *this draw*: someone else signing in on the same device, or a redraw, starts wrapped. The remembered flag never holds the match. Until then the contents are `inert` and invisible.
 
 ## 6. Interaction States
 
@@ -338,3 +338,4 @@ After the draw, your match arrives as a kraft-paper gift with a red ribbon and b
 | --- | --- |
 | 2026-11-30 | **Evergreen.** First design system from the "Xmas Wish" reference: pine stage, white type, Santa-red pills, white panels on a mint canvas, Inter. Replaces "Candy Cane". Light became the default theme, with a Light / Dark selector in the header. |
 | 2026-11-30 | **Wrapped.** Reworked after review: Evergreen read as templated. Research into 2026 award-winning and anti-AI-slop design led to gift-wrap materials (kraft tags on twine, ribbon, felt texture, perforation). Type changed to Bricolage Grotesque and Atkinson Hyperlegible Next. New festive copy ("Who did you get?"). Motion added: the flipping hero tag, snowfall, button wiggle and squish, swaying tags, confetti, and an unwrap reveal for your match. Removed: the gradient stat card, uppercase eyebrows, icon circles and the emerald feature card. |
+| 2026-12-09 | **Your match:** the opened gift is remembered per person and per draw, and unwrapping moves focus to "You're buying for Holly Berry" (one `h2`, ink-on-kraft focus ring). Its kicker is now `type-kicker` at 16px; `text-sm` had been overriding it. No token changes. |
