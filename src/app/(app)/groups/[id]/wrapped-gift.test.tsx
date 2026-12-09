@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CardDescription, CardHeader } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { WrappedGift } from "./wrapped-gift";
 
 // The confetti is decoration; these tests are about who sees what.
@@ -26,15 +26,11 @@ async function openGroupPage({ memberId, drawnAt, match }: Viewer) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
-  // Mirrors the children the group page passes in (src/app/(app)/groups/[id]/page.tsx).
-  const props = { groupId: GROUP, memberId, drawnAt } as { groupId: string };
+  // The same props the group page passes (src/app/(app)/groups/[id]/page.tsx).
   await act(async () => {
     root!.render(
-      <WrappedGift {...props}>
-        <CardHeader className="gap-2">
-          <CardDescription className="type-kicker">You&apos;re buying for</CardDescription>
-          <h2 className="type-title break-words">{match.name}</h2>
-        </CardHeader>
+      <WrappedGift groupId={GROUP} memberId={memberId} drawnAt={drawnAt} matchName={match.name}>
+        <CardContent>No wishes from {match.name.split(" ")[0]} yet.</CardContent>
       </WrappedGift>,
     );
   });
@@ -105,6 +101,20 @@ describe("WrappedGift", () => {
     expect(matchIsShowing(), "the teenager's match was revealed without unwrapping").toBe(false);
   });
 
+  it("doesn't wrap the first person's gift back up when the next person opens theirs", async () => {
+    const mum: Viewer = { memberId: MUM, drawnAt: FIRST_DRAW, match: { id: TEEN, name: "Rudolph Reindeer" } };
+    await openGroupPage(mum);
+    await unwrap();
+    await leavePage();
+
+    await openGroupPage({ memberId: TEEN, drawnAt: FIRST_DRAW, match: { id: MUM, name: "Mary Christmas" } });
+    await unwrap();
+    await leavePage();
+
+    await openGroupPage(mum);
+    expect(matchIsShowing()).toBe(true);
+  });
+
   it("arrives wrapped again after the organiser redraws", async () => {
     await openGroupPage({ memberId: MUM, drawnAt: FIRST_DRAW, match: { id: TEEN, name: "Rudolph Reindeer" } });
     await unwrap();
@@ -113,6 +123,19 @@ describe("WrappedGift", () => {
     // The draw is cancelled and names are drawn again: a new drawnAt, a new match.
     await openGroupPage({ memberId: MUM, drawnAt: REDRAW, match: { id: "3c", name: "Holly Berry" } });
     expect(matchIsShowing(), "the new match was revealed without unwrapping").toBe(false);
+
+    // Opening the new one forgets the old draw rather than piling up flags.
+    await unwrap();
+    expect(Object.keys(localStorage).filter((key) => key.includes(FIRST_DRAW))).toEqual([]);
+  });
+
+  it("ignores, then clears, the group-only flag earlier versions left behind", async () => {
+    localStorage.setItem(`gift-opened:${GROUP}`, "1");
+    await openGroupPage({ memberId: TEEN, drawnAt: FIRST_DRAW, match: { id: MUM, name: "Mary Christmas" } });
+    expect(matchIsShowing()).toBe(false);
+
+    await unwrap();
+    expect(localStorage.getItem(`gift-opened:${GROUP}`)).toBeNull();
   });
 
   it("moves focus to the revealed match and announces who you're buying for", async () => {
