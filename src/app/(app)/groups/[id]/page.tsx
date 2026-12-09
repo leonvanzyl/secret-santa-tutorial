@@ -139,12 +139,13 @@ async function Group({ params }: { params: PageProps<"/groups/[id]">["params"] }
 
       <PageBody>
         {/* ------------------------------------------------ your match, or the draw */}
-        {drawn ? (
-          <WrappedGift groupId={group.id}>
-            <CardHeader className="gap-2">
-              <CardDescription className="type-kicker">You&apos;re buying for</CardDescription>
-              <h2 className="type-title break-words">{myMatch?.name ?? "Nobody yet"}</h2>
-            </CardHeader>
+        {group.drawnAt ? (
+          <WrappedGift
+            groupId={group.id}
+            memberId={me.id}
+            drawnAt={group.drawnAt.toISOString()}
+            matchName={myMatch?.name ?? "Nobody yet"}
+          >
             <CardContent className="text-base">
               {myMatch && myMatch.wishes.length > 0 ? (
                 <ul className="flex flex-col divide-y">
