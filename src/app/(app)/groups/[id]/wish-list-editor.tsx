@@ -1,15 +1,16 @@
 "use client";
 
 import { ExternalLinkIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ConfirmAction } from "@/components/confirm-action";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { WishItem } from "@/lib/groups";
+import { useServerForm } from "@/lib/use-server-form";
 import type { ActionState } from "../actions";
 import { addWish, deleteWish, updateWish } from "../actions";
 
@@ -120,26 +121,26 @@ function WishForm({
   onCancel?: () => void;
   resetOnSuccess?: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(action, {});
-  const formRef = useRef<HTMLFormElement>(null);
+  const form = useServerForm(action, { resetOnSuccess });
+  const { state, pending } = form;
+  const title = form.field("title");
+  const url = form.field("url");
+  const note = form.field("note");
 
   useEffect(() => {
-    if (state.ok) {
-      if (resetOnSuccess) formRef.current?.reset();
-      onDone();
-    }
+    if (state.ok) onDone();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
   return (
-    <form ref={formRef} action={formAction}>
+    <form {...form.formProps}>
       <FieldGroup>
-        {state.error ? (
+        {form.formError ? (
           <Alert variant="destructive">
-            <AlertDescription>{state.error}</AlertDescription>
+            <AlertDescription>{form.formError}</AlertDescription>
           </Alert>
         ) : null}
-        <Field>
+        <Field data-invalid={title.invalid}>
           <FieldLabel htmlFor={`title-${values?.id ?? "new"}`}>What would you like?</FieldLabel>
           <Input
             id={`title-${values?.id ?? "new"}`}
@@ -148,9 +149,11 @@ function WishForm({
             maxLength={120}
             defaultValue={values?.title}
             placeholder="A good paperback mystery"
+            {...title.inputProps}
           />
+          <FieldError id={title.errorId}>{title.error}</FieldError>
         </Field>
-        <Field>
+        <Field data-invalid={url.invalid}>
           <FieldLabel htmlFor={`url-${values?.id ?? "new"}`}>Link (optional)</FieldLabel>
           <Input
             id={`url-${values?.id ?? "new"}`}
@@ -158,9 +161,11 @@ function WishForm({
             inputMode="url"
             defaultValue={values?.url ?? ""}
             placeholder="https://"
+            {...url.inputProps}
           />
+          <FieldError id={url.errorId}>{url.error}</FieldError>
         </Field>
-        <Field>
+        <Field data-invalid={note.invalid}>
           <FieldLabel htmlFor={`note-${values?.id ?? "new"}`}>Note (optional)</FieldLabel>
           <Textarea
             id={`note-${values?.id ?? "new"}`}
@@ -168,7 +173,9 @@ function WishForm({
             maxLength={300}
             defaultValue={values?.note ?? ""}
             placeholder="Size M, any colour but yellow"
+            {...note.inputProps}
           />
+          <FieldError id={note.errorId}>{note.error}</FieldError>
         </Field>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="secondary" disabled={pending}>

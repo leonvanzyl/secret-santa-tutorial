@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FormError, link } from "./validation";
+import { dateOnly, FormError, link, text } from "./validation";
 
 const form = (url: string) => {
   const data = new FormData();
@@ -23,5 +23,21 @@ describe("wish list links", () => {
     for (const bad of ["javascript:alert(1)", "data:text/html,hi", "not a link"]) {
       expect(() => link(form(bad), "url")).toThrow(FormError);
     }
+  });
+
+  it("says which field was wrong, so the form can point at it", () => {
+    expect(() => link(form("the one at Takealot"), "url")).toThrow(
+      expect.objectContaining({ field: "url" }),
+    );
+    const long = new FormData();
+    long.set("note", "x".repeat(301));
+    expect(() => text(long, "note", "The note", 300)).toThrow(
+      expect.objectContaining({ field: "note", message: "The note can be at most 300 characters." }),
+    );
+    const date = new FormData();
+    date.set("exchangeDate", "25/12/2026");
+    expect(() => dateOnly(date, "exchangeDate")).toThrow(
+      expect.objectContaining({ field: "exchangeDate" }),
+    );
   });
 });
