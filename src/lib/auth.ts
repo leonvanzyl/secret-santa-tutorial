@@ -7,6 +7,7 @@ import { and, eq, inArray, isNotNull, ne } from "drizzle-orm";
 import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 import { groupMember, santaGroup, santaMatch } from "@/lib/db/schema";
+import { signUpNameProblem } from "@/lib/validation";
 
 /** How recent a sign-in must be before the account can be deleted. */
 export const DELETE_ACCOUNT_MAX_SESSION_AGE_MS = 5 * 60 * 1000;
@@ -40,11 +41,28 @@ export const auth = betterAuth({
   // A failed or cancelled sign-in comes back to the app's own sign-in page.
   onAPIError: { errorURL: "/sign-in" },
 
-  // Google is the only way in for real people. Email and password exists only
-  // where ENABLE_PASSWORD_SIGN_IN is set (development), so test accounts can be
-  // created without a Google login. It sends no email.
+  // Two ways in: Google, or an email and a password for anyone without a Google
+  // account. No email is ever sent (there's no sender yet), so a password
+  // account's email is never verified and there's no password reset.
   emailAndPassword: {
-    enabled: process.env.ENABLE_PASSWORD_SIGN_IN === "true",
+    enabled: true,
+    minPasswordLength: 8,
+  },
+
+  account: {
+    accountLinking: {
+      // Account-takeover guard. Anyone can make a password account with any
+      // email, including someone else's Gmail address, because nothing verifies
+      // it. If Google sign-in then quietly linked to that account, the real
+      // owner would sign in to it while whoever made it kept their password.
+      // So Google is never linked to an existing account by email: a Google
+      // sign-in whose email already has a password account is refused with
+      // `account_not_linked`, and /sign-in explains what to do. Better Auth's
+      // `requireLocalEmailVerified` default also blocks this today, but that's
+      // a default that can change between versions; this setting can't drift.
+      // Covered by auth.test.ts. Don't remove it.
+      disableImplicitLinking: true,
+    },
   },
 
   socialProviders: {
@@ -112,8 +130,8 @@ export const auth = betterAuth({
     user: {
       create: {
         // Admin comes from an explicit list, never from who signed up first, and
-        // only for an email the provider verified (Google). Test accounts made
-        // with a password are never verified, so they can't claim an admin email.
+        // only for an email the provider verified (Google). Accounts made with a
+        // password are never verified, so they can't claim an admin email.
         before: async (user) => {
           const isAdmin = user.emailVerified === true && adminEmails().has(user.email.trim().toLowerCase());
           return { data: { ...user, role: isAdmin ? "admin" : "user" } };
@@ -127,8 +145,15 @@ export const auth = betterAuth({
 
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-up/email") {
+        // The same rule as the profile form, checked here so the API can't skip it.
+        const problem = signUpNameProblem(ctx.body?.name);
+        if (problem) throw new APIError("BAD_REQUEST", { code: "INVALID_NAME", message: problem });
+        return { context: { body: { ...ctx.body, name: String(ctx.body.name).trim() } } };
+      }
       if (ctx.path !== "/delete-user") return;
-      // There's no password to confirm with, so deleting needs a recent sign-in.
+      // Google accounts have no password to confirm with, so deleting any
+      // account needs a recent sign-in instead.
       const session = await getSessionFromCtx(ctx);
       const signedInAt = session ? new Date(session.session.createdAt).getTime() : 0;
       if (Date.now() - signedInAt > DELETE_ACCOUNT_MAX_SESSION_AGE_MS) {
@@ -143,7 +168,14 @@ export const auth = betterAuth({
   rateLimit: {
     enabled: true,
     storage: "database",
-    customRules: { "/delete-user": { window: 60, max: 3 } },
+    customRules: {
+      // Better Auth limits these by default; pinned here so an upgrade can't
+      // quietly lift the brake on password guessing. Three tries per 10 seconds
+      // per IP: a family signing up on one home connection waits seconds, not minutes.
+      "/sign-in/email": { window: 10, max: 3 },
+      "/sign-up/email": { window: 10, max: 3 },
+      "/delete-user": { window: 60, max: 3 },
+    },
   },
 
   plugins: [

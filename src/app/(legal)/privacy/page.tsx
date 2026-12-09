@@ -23,7 +23,9 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>Your account:</strong> your name, email address and profile picture, which Google
-          shares with us when you sign in with Google. We never see your Google password.
+          shares with us when you sign in with Google (we never see your Google password). If you
+          make an account with an email and password instead, we keep the name and email you type,
+          and your password only as a one-way hash, so nobody can read it back, us included.
         </li>
         <li>
           <strong>Your groups:</strong> the groups you start or join, with their name, spending limit,
@@ -65,8 +67,9 @@ export default function PrivacyPage() {
 
       <h2>Where it lives</h2>
       <p>
-        The app runs on Vercel, and its database is a Postgres database hosted by Neon. Sign-in is
-        handled with Google. Data travels between your browser and the app encrypted (HTTPS).
+        The app runs on Vercel, and its database is a Postgres database hosted by Neon. You sign in
+        with Google or with your own email and password. Data travels between your browser and the
+        app encrypted (HTTPS).
       </p>
 
       <h2>Cookies</h2>

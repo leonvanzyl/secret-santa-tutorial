@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/invite/[code]">):
   const invite = await loadInvite((await params).code);
   if (!invite) return { title: "Invite not found", robots: { index: false, follow: false } };
   const title = `Join ${invite.name}`;
-  const description = `${invite.organizerName} invited you to their Secret Santa. Sign in with Google, add a wish list, and wait for the draw.`;
+  const description = `${invite.organizerName} invited you to their Secret Santa. Sign in with Google or your email, add a wish list, and wait for the draw.`;
   return {
     title,
     description,
@@ -135,7 +135,7 @@ async function Invite({ params }: { params: PageProps<"/invite/[code]">["params"
                   Sign in to join
                 </Link>
                 <p className="text-center text-muted-foreground">
-                  You&apos;ll sign in with Google, then come back here to join.
+                  You&apos;ll sign in with Google or your email, then come back here to join.
                 </p>
               </>
             )}

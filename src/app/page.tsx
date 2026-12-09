@@ -19,7 +19,7 @@ const steps = [
   },
   {
     title: "Drop the link in the chat",
-    body: "Everyone joins with Google and writes a wish list. Links to the exact jumper are very welcome.",
+    body: "Everyone joins with Google or their email and writes a wish list. Links to the exact jumper are very welcome.",
     hang: "rotate-1 sm:pt-9",
   },
   {
