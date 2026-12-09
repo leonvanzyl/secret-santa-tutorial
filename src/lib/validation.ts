@@ -1,11 +1,19 @@
 /** Small, dependency-free form helpers shared by the server actions. */
 
-export class FormError extends Error {}
+/** A message for the person filling in the form, and the name of the field it's about. */
+export class FormError extends Error {
+  constructor(
+    message: string,
+    readonly field?: string,
+  ) {
+    super(message);
+  }
+}
 
 export function text(form: FormData, name: string, label: string, max: number, required = false) {
   const value = String(form.get(name) ?? "").trim();
-  if (required && !value) throw new FormError(`${label} can't be empty.`);
-  if (value.length > max) throw new FormError(`${label} can be at most ${max} characters.`);
+  if (required && !value) throw new FormError(`${label} can't be empty.`, name);
+  if (value.length > max) throw new FormError(`${label} can be at most ${max} characters.`, name);
   return value || null;
 }
 
@@ -17,11 +25,14 @@ export function link(form: FormData, name: string) {
     const url = new URL(withScheme);
     if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error();
     if (!url.hostname.includes(".")) throw new Error();
-    if (withScheme.length > 500) throw new FormError("That link is too long.");
+    if (withScheme.length > 500) throw new FormError("That link is too long.", name);
     return url.toString();
   } catch (error) {
     if (error instanceof FormError) throw error;
-    throw new FormError("That doesn't look like a web link. Try copying it from the shop's page.");
+    throw new FormError(
+      "That doesn't look like a web link. Try copying it from the shop's page.",
+      name,
+    );
   }
 }
 
@@ -29,7 +40,7 @@ export function dateOnly(form: FormData, name: string) {
   const value = String(form.get(name) ?? "").trim();
   if (!value) return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) {
-    throw new FormError("Pick the exchange date from the calendar.");
+    throw new FormError("Pick the exchange date from the calendar.", name);
   }
   return value;
 }

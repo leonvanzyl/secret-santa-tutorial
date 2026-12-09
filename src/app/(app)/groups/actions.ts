@@ -17,7 +17,8 @@ import { isUuid } from "@/lib/groups";
 import { requireUser } from "@/lib/session";
 import { dateOnly, FormError, inviteCode, link, text } from "@/lib/validation";
 
-export type ActionState = { error?: string; ok?: boolean };
+/** `field` names the input the error is about, when the action can tell. */
+export type ActionState = { error?: string; field?: string; ok?: boolean };
 
 /** Runs a form action and turns validation problems into a message for the form. */
 async function attempt(run: () => Promise<void>): Promise<ActionState> {
@@ -25,7 +26,7 @@ async function attempt(run: () => Promise<void>): Promise<ActionState> {
     await run();
     return { ok: true };
   } catch (error) {
-    if (error instanceof FormError) return { error: error.message };
+    if (error instanceof FormError) return { error: error.message, field: error.field };
     throw error;
   }
 }
