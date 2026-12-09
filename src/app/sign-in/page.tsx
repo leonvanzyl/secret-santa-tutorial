@@ -14,6 +14,18 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+/**
+ * How a Google sign-in that came back to this page went wrong. Better Auth adds
+ * `error` to the URL, so it may appear more than once.
+ */
+function googleError(error: string | string[] | undefined) {
+  const codes = Array.isArray(error) ? error : error ? [error] : [];
+  if (codes.length === 0) return null;
+  // Google tried to sign in to an account that signs in with a password (see auth.ts).
+  if (codes.includes("account_not_linked")) return "account-not-linked" as const;
+  return "failed" as const;
+}
+
 /** The settings Google sign-in needs here that aren't set. Names only, never values. */
 function missingSignInSettings() {
   const needed = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "BETTER_AUTH_SECRET"];
@@ -37,7 +49,8 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
 }
 
 async function SignIn({ searchParams }: { searchParams: PageProps<"/sign-in">["searchParams"] }) {
-  const next = safeNext((await searchParams).next);
+  const params = await searchParams;
+  const next = safeNext(params.next);
   if (await getSession()) redirect(next);
 
   const joining = next.startsWith("/invite/");
@@ -49,17 +62,12 @@ async function SignIn({ searchParams }: { searchParams: PageProps<"/sign-in">["s
         title={joining ? "Sign in to join the group" : "Sign in to Secret Santa"}
         description={
           joining
-            ? "Use your Google account, then you'll come back to the invite to join."
-            : "Use your Google account. There's no password to remember."
+            ? "Continue with Google or use your email, then you'll come back to the invite to join."
+            : "Continue with Google, or use your email and a password."
         }
       />
       <PageBody size="narrow">
-        <SignInForm
-          next={next}
-          passwordEnabled={process.env.ENABLE_PASSWORD_SIGN_IN === "true"}
-          missing={missingSignInSettings()}
-          failed={Boolean((await searchParams).error)}
-        />
+        <SignInForm next={next} missing={missingSignInSettings()} googleError={googleError(params.error)} />
       </PageBody>
     </>
   );

@@ -1,8 +1,7 @@
-import { CircleCheckIcon, CircleDashedIcon, TriangleAlertIcon } from "lucide-react";
+import { CircleCheckIcon, CircleDashedIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CardsSkeleton } from "@/components/page-skeleton";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireAdmin } from "@/lib/session";
 import { actionLabels, getRecentActivity, getSystemStatus, getTotals } from "@/lib/system-status";
@@ -38,17 +37,6 @@ async function System() {
 
   return (
     <>
-      {status.testSignIn ? (
-        <Alert>
-          <TriangleAlertIcon />
-          <AlertTitle>Test sign-in is on</AlertTitle>
-          <AlertDescription>
-            Email and password sign-in is enabled here ({status.environment}) for testing. It should
-            only ever be on in development.
-          </AlertDescription>
-        </Alert>
-      ) : null}
-
       <Card>
         <CardHeader>
           <CardTitle>Set up</CardTitle>

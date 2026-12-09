@@ -33,7 +33,7 @@ Refer to [VISION.md](VISION.md) for the project goals, who it's for, and the wis
 
 ## Stack
 
-Next.js (App Router, Cache Components) · TypeScript · Tailwind · shadcn/ui (Base UI) · Drizzle · Postgres (Neon, provisioned through Vercel) · Better Auth (Google sign-in only)
+Next.js (App Router, Cache Components) · TypeScript · Tailwind · shadcn/ui (Base UI) · Drizzle · Postgres (Neon, provisioned through Vercel) · Better Auth (Google, and email and password)
 
 ## Commands
 

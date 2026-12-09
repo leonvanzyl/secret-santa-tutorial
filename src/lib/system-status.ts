@@ -39,7 +39,6 @@ export async function getSystemStatus() {
     checks,
     environment: process.env.VERCEL_ENV ?? "local",
     siteUrl: getSiteUrl(),
-    testSignIn: process.env.ENABLE_PASSWORD_SIGN_IN === "true",
   };
 }
 

@@ -24,7 +24,7 @@ export default function AccountPage() {
   );
 }
 
-const providerNames: Record<string, string> = { google: "Google", credential: "Test password" };
+const providerNames: Record<string, string> = { google: "Google", credential: "Email and password" };
 
 async function Account() {
   const session = await requireUser("/settings/account");

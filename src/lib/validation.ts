@@ -34,6 +34,17 @@ export function dateOnly(form: FormData, name: string) {
   return value;
 }
 
+/** The longest name a person can go by (the profile form uses the same limit). */
+export const MAX_NAME_LENGTH = 60;
+
+/** What's wrong with a name typed at sign-up, in words that say what to do, or null if it's fine. */
+export function signUpNameProblem(name: unknown) {
+  const trimmed = typeof name === "string" ? name.trim() : "";
+  if (!trimmed) return "Add your name so your group knows who you are.";
+  if (trimmed.length > MAX_NAME_LENGTH) return `Keep your name to ${MAX_NAME_LENGTH} characters or fewer.`;
+  return null;
+}
+
 /** A short random code for invite links. 12 characters of base62. */
 export function inviteCode() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";

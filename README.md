@@ -6,13 +6,13 @@ See [VISION.md](VISION.md) for the goals, [DESIGN.md](DESIGN.md) for the look, a
 
 ## What it does
 
-- Sign in with Google.
+- Sign in with Google, or make an account with your name, email and a password (at least 8 characters). No email is sent, so there's no password reset yet, and Google never signs in to an account that already uses a password for the same email.
 - Start a group with a name, spending limit, exchange date and note, then share its invite link.
 - Keep a wish list per group, with optional shop links and notes. Everyone in the group can see the lists.
 - Add couple rules: two people who won't draw each other.
 - Draw names once at least three people have joined. Nobody draws themselves, couple rules are always respected, and an impossible draw is explained rather than forced.
 - See your own match and their wish list, and nobody else's. The organiser can cancel and redo the draw, remove people, and edit or delete the group.
-- Settings: your name, where you're signed in, download your data, delete your account. Accounts whose Google email is listed in `ADMIN_EMAILS` are admins and get a system page showing setup and activity. It never shows who drew whom.
+- Settings: your name, how you sign in, where you're signed in, download your data, delete your account. Accounts whose Google email is listed in `ADMIN_EMAILS` are admins and get a system page showing setup and activity. It never shows who drew whom.
 
 ## Stack
 
@@ -29,7 +29,7 @@ pnpm db:migrate    # applies any pending migrations to the development database
 pnpm dev           # http://localhost:3000
 ```
 
-In development, `ENABLE_PASSWORD_SIGN_IN=true` adds a "Test accounts" form to the sign-in page, so the app can be tested without a Google account. It's off in preview and production.
+To try the app without a Google account, make an account with an email and password on the sign-in page.
 
 ## Environment variables
 
@@ -39,16 +39,16 @@ In development, `ENABLE_PASSWORD_SIGN_IN=true` adds a "Test accounts" form to th
 | `BETTER_AUTH_SECRET` | Signs sessions. | A different value in each environment. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. | All environments (one OAuth client). |
 | `OAUTH_PROXY_SECRET` | Lets Google sign-in work on preview deployments by routing the callback through production. | Preview and production, same value. |
-| `ADMIN_EMAILS` | Comma-separated Google emails that get the admin role when their account is created. Only Google-verified emails count, so password test accounts never qualify. Unset means nobody is admin. Changing it doesn't change accounts that already exist. | All environments. |
-| `ENABLE_PASSWORD_SIGN_IN` | Turns on the test-account form. | Development only. |
-| `TEST_ACCOUNT_PASSWORD` | A password for manual test accounts. | Development only. |
+| `ADMIN_EMAILS` | Comma-separated Google emails that get the admin role when their account is created. Only Google-verified emails count, so email and password accounts never qualify. Unset means nobody is admin. Changing it doesn't change accounts that already exist. | All environments. |
+
+Email and password sign-in needs nothing beyond `BETTER_AUTH_SECRET` and the database.
 
 The site's own address comes from Vercel's system variables, so there's nothing to set for it.
 
 ## Tests
 
 ```bash
-pnpm test          # unit tests (Vitest): the draw, link validation and who gets admin
+pnpm test          # unit tests (Vitest): the draw, link validation, who gets admin, and email sign-in (Google never takes over a password account)
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, the unit tests and a production build on every pull request. The build applies migrations first, so CI gives it a temporary Postgres of its own.

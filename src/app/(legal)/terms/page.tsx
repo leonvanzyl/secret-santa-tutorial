@@ -26,8 +26,9 @@ export default function TermsPage() {
 
       <h2>Your account</h2>
       <p>
-        You sign in with your Google account and are responsible for what happens under it. Only add
-        people to a group by sending them the invite link; don&apos;t sign in as anyone else.
+        You sign in with your Google account or with an email and password, and are responsible for
+        what happens under it. Use your own email address, keep your password to yourself, and only
+        add people to a group by sending them the invite link; don&apos;t sign in as anyone else.
       </p>
 
       <h2>Fair use</h2>

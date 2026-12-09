@@ -22,8 +22,8 @@ async function Profile() {
       <CardHeader>
         <CardTitle>Your name</CardTitle>
         <CardDescription className="text-base">
-          This is how you appear in your groups. Your email address ({session.user.email}) comes
-          from your Google account and is only used to sign you in.
+          This is how you appear in your groups. Your email address ({session.user.email}) is only
+          used to sign you in.
         </CardDescription>
       </CardHeader>
       <CardContent>

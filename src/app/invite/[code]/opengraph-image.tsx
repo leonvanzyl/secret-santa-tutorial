@@ -11,7 +11,7 @@ export default async function Image({ params }: { params: Promise<{ code: string
   const title = invite ? `Join ${invite.name}` : "Join a Secret Santa";
   const detail = invite
     ? `${invite.organizerName} invited you. ${invite.memberCount} ${invite.memberCount === 1 ? "person has" : "people have"} joined so far.`
-    : "Sign in with Google, add a wish list, and wait for the draw.";
+    : "Sign in with Google or your email, add a wish list, and wait for the draw.";
   return new ImageResponse(
     <OgCard
       kicker="You're invited"

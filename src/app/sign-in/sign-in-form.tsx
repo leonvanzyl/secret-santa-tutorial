@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { type FormEvent, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,75 +11,104 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldSeparator,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
+import { emailSignInErrorMessage } from "@/lib/sign-in-errors";
+import { MAX_NAME_LENGTH, signUpNameProblem } from "@/lib/validation";
+
+const googleErrorMessages = {
+  // auth.ts never links Google to an account that signs in with a password.
+  "account-not-linked":
+    "This email already has an account here that signs in with a password. Sign in with your email and password below.",
+  failed:
+    "Signing in with Google didn't finish. If you cancelled, that's fine. Try again when you're ready.",
+};
 
 export function SignInForm({
   next,
-  passwordEnabled,
   missing,
-  failed,
+  googleError,
 }: {
   next: string;
-  passwordEnabled: boolean;
   missing: string[];
-  failed: boolean;
+  googleError: keyof typeof googleErrorMessages | null;
 }) {
   const googleReady = missing.length === 0;
   const router = useRouter();
-  const [pending, setPending] = useState<"google" | "password" | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState<"google" | "email" | null>(null);
+  const [googleProblem, setGoogleProblem] = useState<string | null>(
+    googleError ? googleErrorMessages[googleError] : null,
+  );
+  const [emailProblem, setEmailProblem] = useState<string | null>(null);
   const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
+  const signingUp = mode === "sign-up";
 
   async function google() {
     setPending("google");
-    setError(null);
+    setGoogleProblem(null);
     const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: next,
-      errorCallbackURL: `/sign-in?error=google&next=${encodeURIComponent(next)}`,
+      // Better Auth adds `error=…` to this address when Google sign-in fails.
+      errorCallbackURL: `/sign-in?next=${encodeURIComponent(next)}`,
     });
     if (error) {
       setPending(null);
-      setError("Google sign-in didn't start. Try again in a moment.");
+      setGoogleProblem("Google sign-in didn't start. Try again in a moment.");
     }
   }
 
-  async function password(form: FormData) {
-    setPending("password");
-    setError(null);
-    const email = String(form.get("email") ?? "");
-    const pass = String(form.get("password") ?? "");
-    const result =
-      mode === "sign-up"
-        ? await authClient.signUp.email({ email, password: pass, name: String(form.get("name") ?? "") })
-        : await authClient.signIn.email({ email, password: pass });
-    if (result.error) {
+  // An onSubmit handler, not a form action: React resets a form after its
+  // action runs, which would wipe the email someone just typed.
+  async function withEmail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") ?? "");
+    const email = String(form.get("email") ?? "").trim();
+    const password = String(form.get("password") ?? "");
+
+    if (signingUp) {
+      const problem = signUpNameProblem(name);
+      if (problem) {
+        setEmailProblem(problem);
+        return;
+      }
+    }
+
+    setPending("email");
+    setEmailProblem(null);
+    const { error } = signingUp
+      ? await authClient.signUp.email({ name: name.trim(), email, password })
+      : await authClient.signIn.email({ email, password });
+    if (error) {
       setPending(null);
-      setError(result.error.message ?? "That didn't work. Check the details and try again.");
+      setEmailProblem(emailSignInErrorMessage(error));
       return;
     }
     router.push(next);
     router.refresh();
   }
 
+  function switchMode() {
+    setMode(signingUp ? "sign-in" : "sign-up");
+    setEmailProblem(null);
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <Card>
         <CardContent className="flex flex-col gap-4">
-          {error ? (
+          {googleProblem ? (
             <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          ) : null}
-          {failed && !error ? (
-            <Alert variant="destructive">
-              <AlertDescription>
-                Signing in with Google didn&apos;t finish. If you cancelled, that&apos;s fine. Try
-                again when you&apos;re ready.
-              </AlertDescription>
+              <AlertDescription>{googleProblem}</AlertDescription>
             </Alert>
           ) : null}
           {googleReady ? null : (
@@ -92,7 +121,7 @@ export function SignInForm({
                     <code>{name}</code>
                   </span>
                 ))}
-                .
+                . You can still use your email below.
               </AlertDescription>
             </Alert>
           )}
@@ -103,57 +132,85 @@ export function SignInForm({
         </CardContent>
       </Card>
 
-      {passwordEnabled ? (
-        <Card size="sm">
-          <CardHeader>
-            <CardTitle>Test accounts</CardTitle>
-            <CardDescription>
-              Development only. Email and password sign-in exists so the app can be tested without
-              a Google account. It is switched off in preview and production.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form action={password}>
-              <FieldGroup>
-                {mode === "sign-up" ? (
-                  <Field>
-                    <FieldLabel htmlFor="name">Name</FieldLabel>
-                    <Input id="name" name="name" autoComplete="name" required />
-                  </Field>
-                ) : null}
+      <FieldSeparator>or</FieldSeparator>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{signingUp ? "Make an account with your email" : "Sign in with your email"}</CardTitle>
+          <CardDescription className="text-base">
+            {signingUp
+              ? "Your name is how you'll show up in your groups, so use the one everyone knows you by."
+              : "No Google account? Use the email and password you made your account with."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={withEmail}>
+            <FieldGroup>
+              {emailProblem ? (
+                <Alert variant="destructive">
+                  <AlertDescription>{emailProblem}</AlertDescription>
+                </Alert>
+              ) : null}
+              {signingUp ? (
                 <Field>
-                  <FieldLabel htmlFor="email">Email</FieldLabel>
-                  <Input id="email" name="email" type="email" autoComplete="email" required />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
+                  <FieldLabel htmlFor="name">Your name</FieldLabel>
                   <Input
-                    id="password"
-                    name="password"
-                    type="password"
-                    autoComplete={mode === "sign-up" ? "new-password" : "current-password"}
-                    minLength={8}
+                    id="name"
+                    name="name"
+                    autoComplete="name"
+                    placeholder="Gran"
+                    maxLength={MAX_NAME_LENGTH}
                     required
                   />
                 </Field>
-                <div className="flex flex-wrap gap-2">
-                  <Button type="submit" variant="secondary" disabled={pending !== null}>
-                    {pending === "password" ? <Spinner data-icon="inline-start" /> : null}
-                    {mode === "sign-up" ? "Create test account" : "Sign in with password"}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setMode(mode === "sign-up" ? "sign-in" : "sign-up")}
-                  >
-                    {mode === "sign-up" ? "I already have one" : "Create a test account"}
-                  </Button>
-                </div>
-              </FieldGroup>
-            </form>
-          </CardContent>
-        </Card>
-      ) : null}
+              ) : null}
+              <Field>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <Input id="email" name="email" type="email" autoComplete="email" required />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete={signingUp ? "new-password" : "current-password"}
+                  minLength={signingUp ? 8 : undefined}
+                  maxLength={128}
+                  aria-describedby="password-help"
+                  required
+                />
+                {/* No email can be sent yet, so there's no reset link. Say so plainly. */}
+                <FieldDescription id="password-help">
+                  {signingUp
+                    ? "At least 8 characters. There's no password reset yet, so pick one you'll remember."
+                    : "Forgot it? There's no reset yet. Make a new account with a different email, then ask your organiser to send the invite link again."}
+                </FieldDescription>
+              </Field>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  className="w-full sm:w-auto"
+                  disabled={pending !== null}
+                >
+                  {pending === "email" ? <Spinner data-icon="inline-start" /> : null}
+                  {signingUp ? "Create account" : "Sign in"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full sm:w-auto"
+                  onClick={switchMode}
+                  disabled={pending !== null}
+                >
+                  {signingUp ? "I already have an account" : "Make an account"}
+                </Button>
+              </div>
+            </FieldGroup>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }
